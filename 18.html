@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>自取櫃即時狀態管理 (1-96)</title>
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 12px; background: #f3f4f6; color: #111827; }
-    .header { background: #1e293b; color: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; }
+    .header { background: #1e293b; color: #fff; padding: 14px; border-radius: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
     .header h1 { margin: 0 0 8px 0; font-size: 18px; }
     .stats { display: flex; gap: 8px; flex-wrap: wrap; font-size: 14px; }
     .badge { padding: 4px 10px; border-radius: 20px; font-weight: bold; }
     .bg-free { background: #dcfce7; color: #166534; }
     .bg-used { background: #fef08a; color: #854d0e; }
     .bg-over { background: #fee2e2; color: #991b1b; }
+    .role-tag { background: #334155; color: #e2e8f0; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; }
     .toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
     .btn { flex: 1; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
     .btn-primary { background: #2563eb; color: #fff; }
@@ -31,14 +31,25 @@
     .used { background: #fef08a; color: #713f12; border-color: #fde047; }
     .overdue { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
 
-    /* 用家掃碼專屬大畫面 */
-    #user-pickup-view { display: none; min-height: 90vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
-    .pickup-card { background: #fff; padding: 30px 20px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-    .big-num { font-size: 64px; font-weight: 900; color: #2563eb; margin: 10px 0; }
-    .confirm-btn { width: 100%; padding: 22px; font-size: 22px; font-weight: bold; background: #16a34a; color: #fff; border: none; border-radius: 16px; margin-top: 20px; cursor: pointer; }
-    .confirm-btn:active { background: #15803d; transform: scale(0.98); }
+    /* 掃碼專屬超大字體畫面 */
+    #scan-action-view { display: none; min-height: 92vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px; }
+    .scan-card { background: #fff; padding: 28px 20px; border-radius: 24px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    .scan-role-badge { display: inline-block; padding: 5px 14px; border-radius: 99px; font-size: 14px; font-weight: bold; margin-bottom: 10px; background: #e0e7ff; color: #1e40af; }
+    .scan-label { font-size: 22px; color: #374151; font-weight: bold; }
+    .big-num { font-size: 84px; font-weight: 900; color: #1d4ed8; line-height: 1.1; margin: 8px 0; }
+    .status-pill { display: inline-block; padding: 8px 18px; border-radius: 99px; font-size: 20px; font-weight: bold; margin-bottom: 18px; }
+    .huge-btn { width: 100%; padding: 28px 16px; font-size: 28px; font-weight: 900; color: #fff; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    .huge-btn:active:not(:disabled) { transform: scale(0.97); }
+    .huge-btn:disabled { cursor: not-allowed; opacity: 0.92; }
+    .btn-in { background: #d97706; }
+    .btn-out { background: #16a34a; }
+    .btn-locked { background: #991b1b; }
+    .btn-done { background: #374151; }
+    .hint-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 14px; font-size: 18px; font-weight: bold; margin-top: 14px; display: none; }
+    .admin-unlock-area { margin-top: 24px; font-size: 13px; color: #9ca3af; }
+    .admin-unlock-area button { background: none; border: none; color: #9ca3af; text-decoration: underline; font-size: 13px; cursor: pointer; }
 
-    /* 彈窗 */
+    /* 管理看板彈窗 */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 20px; z-index: 50; }
     .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 340px; text-align: center; }
     .modal h2 { margin: 0 0 8px 0; font-size: 22px; }
@@ -48,28 +59,42 @@
 </head>
 <body>
 
-  <!-- 模式 A：用家掃碼取貨確認畫面（網址帶 ?box=XX 時自動顯示） -->
-  <div id="user-pickup-view">
-    <div class="pickup-card">
-      <div style="font-size: 18px; color: #4b5563; font-weight: bold;">自取櫃號碼</div>
-      <div class="big-num" id="pickup-box-num">--</div>
-      <div id="pickup-status-text" style="font-size: 16px; color: #374151;">請確認您已取出櫃內物品</div>
-      <button class="confirm-btn" id="btn-user-confirm" onclick="confirmUserPickup()">✅ 確認已取貨</button>
-      <div style="margin-top: 18px;">
-        <a href="?" style="font-size: 13px; color: #9ca3af; text-decoration: none;">切換至管理看板</a>
+  <!-- 模式 A：掃 QR Code 進入（?box=XX 或 ?box=XX&role=runner） -->
+  <div id="scan-action-view">
+    <div class="scan-card">
+      <div class="scan-role-badge" id="scan-role-label">取貨確認模式</div>
+      <div class="scan-label">自取櫃號碼</div>
+      <div class="big-num" id="scan-box-num">--</div>
+      <div class="status-pill bg-free" id="scan-status-badge">讀取中...</div>
+
+      <div id="scan-btn-area">
+        <button class="huge-btn btn-in" id="main-action-btn" onclick="executeScanAction()">讀取中...</button>
+      </div>
+
+      <div class="hint-box" id="runner-occupied-warning">
+        ⚠️ 此櫃已有人使用<br/>請揀其他空櫃，或聯絡 Admin 處理
+      </div>
+
+      <div id="scan-feedback" style="font-size: 20px; font-weight: bold; color: #16a34a; margin-top: 16px;"></div>
+
+      <div class="admin-unlock-area">
+        <button onclick="openAdminFromScan()">Admin 總看板</button>
       </div>
     </div>
   </div>
 
-  <!-- 模式 B：倉務員 96 格即時管理看板 -->
+  <!-- 模式 B：Admin 96 格即時管理看板 -->
   <div id="admin-board-view">
     <div class="header">
-      <h1>📦 自取櫃即時狀態看板 (1-96)</h1>
-      <div class="stats">
-        <span class="badge bg-free" id="stat-free">空置: 96</span>
-        <span class="badge bg-used" id="stat-used">已入貨: 0</span>
-        <span class="badge bg-over" id="stat-over">超48h: 0</span>
+      <div>
+        <h1>📦 自取櫃即時狀態看板 (1-96)</h1>
+        <div class="stats">
+          <span class="badge bg-free" id="stat-free">空置: 96</span>
+          <span class="badge bg-used" id="stat-used">已入貨: 0</span>
+          <span class="badge bg-over" id="stat-over">超48h: 0</span>
+        </div>
       </div>
+      <span class="role-tag">ADMIN 總管</span>
     </div>
 
     <div class="toolbar">
@@ -80,23 +105,20 @@
     <div id="cabinets-container"></div>
   </div>
 
-  <!-- 格仔操作彈窗 -->
-  <div class="modal-bg" id="action-modal" onclick="closeModal(event)">
+  <!-- Admin 格仔操作彈窗 -->
+  <div class="modal-bg" id="action-modal" onclick="closeModal()">
     <div class="modal" onclick="event.stopPropagation()">
       <h2 id="modal-title">櫃號 01</h2>
       <p id="modal-desc">目前狀態：空置</p>
       <div class="modal-btns">
-        <button class="btn" style="background:#eab308; color:#fff; font-size:17px;" onclick="setBoxStatus('occupied')">📥 設為【已入貨 / 佔用】</button>
-        <button class="btn" style="background:#16a34a; color:#fff; font-size:17px;" onclick="setBoxStatus('empty')">✅ 設為【已取走 / 空置】</button>
+        <button class="btn" style="background:#d97706; color:#fff; font-size:18px; padding:14px;" onclick="setBoxStatus('occupied')">📥 設為【已入貨 / 佔用】</button>
+        <button class="btn" style="background:#16a34a; color:#fff; font-size:18px; padding:14px;" onclick="setBoxStatus('empty')">✅ 設為【已取走 / 空置】</button>
         <button class="btn btn-gray" onclick="closeModal()">取消</button>
       </div>
     </div>
   </div>
 
   <script>
-    // ==========================================
-    // scc-status-96 Firebase 設定（asia-southeast1）
-    // ==========================================
     const firebaseConfig = {
       apiKey: "AIzaSyDYRXCYJgkt1NwBkmJo-BNJE_RynOCuxDc",
       authDomain: "scc-status-96.firebaseapp.com",
@@ -112,7 +134,6 @@
     const db = firebase.database();
     const lockersRef = db.ref('lockers');
 
-    // 4 組櫃分區定義
     const GROUPS = [
       { name: "Cabinet 1 (1 - 40)", start: 1, end: 40 },
       { name: "Cabinet 2 (41 - 51)", start: 41, end: 51 },
@@ -122,22 +143,39 @@
 
     let lockersData = {};
     let selectedBox = null;
+    let currentScanTargetStatus = null;
+    let actionCompleted = false;
 
-    // 檢查網址是否帶有 ?box=XX（用家掃 QR Code 進入）
     const urlParams = new URLSearchParams(window.location.search);
     const scanBoxParam = urlParams.get('box');
+    const roleParam = (urlParams.get('role') || '').toLowerCase();
+    const isRunnerMode = roleParam === 'runner';
+    const isScanMode = scanBoxParam && parseInt(scanBoxParam, 10) >= 1 && parseInt(scanBoxParam, 10) <= 96;
 
-    if (scanBoxParam) {
-      const boxNum = parseInt(scanBoxParam, 10);
-      if (boxNum >= 1 && boxNum <= 96) {
-        document.getElementById('admin-board-view').style.display = 'none';
-        document.getElementById('user-pickup-view').style.display = 'flex';
-        document.getElementById('pickup-box-num').innerText = String(boxNum).padStart(2, '0');
-        selectedBox = boxNum;
-      }
+    if (isScanMode) {
+      selectedBox = parseInt(scanBoxParam, 10);
+      document.getElementById('admin-board-view').style.display = 'none';
+      document.getElementById('scan-action-view').style.display = 'flex';
+      document.getElementById('scan-box-num').innerText = String(selectedBox).padStart(2, '0');
+      document.getElementById('scan-role-label').innerText = isRunnerMode ? 'Runner 入貨模式（只可入貨）' : '取貨確認模式';
     }
 
-    // 初始化 96 格畫面結構
+    function playBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.18);
+        if (navigator.vibrate) navigator.vibrate(150);
+      } catch (e) {}
+    }
+
     function initBoard() {
       const container = document.getElementById('cabinets-container');
       container.innerHTML = '';
@@ -159,11 +197,90 @@
       });
     }
 
-    // 即時監聽 Firebase 數據變化
     lockersRef.on('value', (snapshot) => {
       lockersData = snapshot.val() || {};
-      renderBoard();
+      if (isScanMode) {
+        updateScanView();
+      } else {
+        renderBoard();
+      }
     });
+
+    function updateScanView() {
+      if (actionCompleted) return;
+      const info = lockersData[selectedBox];
+      const isOccupied = info && info.status === 'occupied';
+      const badge = document.getElementById('scan-status-badge');
+      const btn = document.getElementById('main-action-btn');
+      const warnBox = document.getElementById('runner-occupied-warning');
+
+      warnBox.style.display = 'none';
+      btn.disabled = false;
+
+      if (isRunnerMode) {
+        // Runner 模式：只准空置 -> 設為已入貨；已佔用則鎖定唔俾 Runner 亂改
+        if (!isOccupied) {
+          badge.className = 'status-pill bg-free';
+          badge.innerText = '目前狀態：空置（可入貨）';
+          currentScanTargetStatus = 'occupied';
+          btn.className = 'huge-btn btn-in';
+          btn.innerText = '📥 確認已入貨';
+        } else {
+          badge.className = 'status-pill bg-used';
+          badge.innerText = '目前狀態：已入貨';
+          currentScanTargetStatus = null;
+          btn.className = 'huge-btn btn-locked';
+          btn.innerText = '🚫 已佔用';
+          btn.disabled = true;
+          warnBox.style.display = 'block';
+        }
+      } else {
+        // 用家取貨模式：已入貨 -> 確認已取貨；若櫃本身係空置，提示未有入貨紀錄
+        if (isOccupied) {
+          badge.className = 'status-pill bg-used';
+          badge.innerText = '目前狀態：已入貨待取';
+          currentScanTargetStatus = 'empty';
+          btn.className = 'huge-btn btn-out';
+          btn.innerText = '✅ 確認已取貨';
+        } else {
+          badge.className = 'status-pill bg-free';
+          badge.innerText = '目前狀態：空置';
+          currentScanTargetStatus = null;
+          btn.className = 'huge-btn btn-done';
+          btn.innerText = '此櫃目前空置';
+          btn.disabled = true;
+        }
+      }
+    }
+
+    function executeScanAction() {
+      if (!selectedBox || !currentScanTargetStatus || actionCompleted) return;
+      playBeep();
+      lockersRef.child(selectedBox).set({
+        status: currentScanTargetStatus,
+        updatedAt: Date.now()
+      }).then(() => {
+        actionCompleted = true;
+        const btn = document.getElementById('main-action-btn');
+        const badge = document.getElementById('scan-status-badge');
+        const fb = document.getElementById('scan-feedback');
+        btn.className = 'huge-btn btn-done';
+        btn.disabled = true;
+        badge.className = 'status-pill bg-used';
+        badge.innerText = '目前狀態：已入貨';
+        btn.innerText = '✔ 已完成入貨登記';
+        fb.innerText = '登記成功！可以關閉畫面';
+      });
+    }
+
+    function openAdminFromScan() {
+      const code = prompt('請輸入 Admin 確認碼（預設 1234，可自行改）：');
+      if (code === '1234') {
+        window.location.href = window.location.pathname;
+      } else if (code !== null) {
+        alert('確認碼唔啱');
+      }
+    }
 
     function renderBoard() {
       let freeCount = 0, usedCount = 0, overCount = 0;
@@ -198,7 +315,6 @@
       document.getElementById('stat-over').innerText = `超48h: ${overCount}`;
     }
 
-    // 管理員彈窗操作
     function openModal(num) {
       selectedBox = num;
       const info = lockersData[num];
@@ -216,27 +332,10 @@
 
     function setBoxStatus(status) {
       if (!selectedBox) return;
-      if (status === 'occupied') {
-        lockersRef.child(selectedBox).set({ status: 'occupied', updatedAt: Date.now() });
-      } else {
-        lockersRef.child(selectedBox).set({ status: 'empty', updatedAt: Date.now() });
-      }
+      lockersRef.child(selectedBox).set({ status: status, updatedAt: Date.now() });
       closeModal();
     }
 
-    // 用家掃 QR Code 按確認
-    function confirmUserPickup() {
-      if (!selectedBox) return;
-      lockersRef.child(selectedBox).set({ status: 'empty', updatedAt: Date.now() }).then(() => {
-        const btn = document.getElementById('btn-user-confirm');
-        btn.innerText = '🎉 已完成登記！多謝合作';
-        btn.style.background = '#374151';
-        btn.disabled = true;
-        document.getElementById('pickup-status-text').innerText = '系統已即時通知倉務部釋放此櫃格。';
-      });
-    }
-
-    // 匯出純數字清單
     function copyFreeList() {
       let free = [];
       for (let i = 1; i <= 96; i++) {

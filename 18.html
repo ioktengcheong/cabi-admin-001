@@ -51,7 +51,7 @@
 
     .runner-pass-box { margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e5e7eb; }
     .runner-pass-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
-    .runner-pass-input { width: 130px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; text-align: center; }
+    .runner-pass-input { width: 140px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; text-align: center; }
     .runner-pass-btn { padding: 8px 14px; border: none; border-radius: 10px; background: #d97706; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer; }
     .runner-pass-msg { font-size: 13px; color: #dc2626; margin-top: 6px; min-height: 18px; }
 
@@ -60,11 +60,11 @@
 
     /* 報表彈窗與管理彈窗 */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 20px; z-index: 50; }
-    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 360px; text-align: center; max-height: 88vh; overflow-y: auto; }
+    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 380px; text-align: center; max-height: 88vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 8px 0; font-size: 22px; }
     .modal p { color: #4b5563; margin: 0 0 18px 0; font-size: 15px; }
     .modal-btns { display: flex; flex-direction: column; gap: 10px; }
-    .report-preview { text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 13px; white-space: pre-wrap; margin-bottom: 14px; color: #1e293b; }
+    .report-preview { text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; white-space: pre-wrap; margin-bottom: 14px; color: #1e293b; max-height: 55vh; overflow-y: auto; }
   </style>
 </head>
 <body>
@@ -90,7 +90,7 @@
       <div class="runner-pass-box" id="runner-unlock-section">
         <div style="font-size: 13px; color: #4b5563; font-weight: bold;">Runner 每日入貨解鎖（每日輸入一次）</div>
         <div class="runner-pass-row">
-          <input id="runner-pass-input" class="runner-pass-input" type="text" placeholder="輸入密碼" autocomplete="off" />
+          <input id="runner-pass-input" class="runner-pass-input" type="password" inputmode="numeric" placeholder="輸入密碼" autocomplete="off" />
           <button class="runner-pass-btn" onclick="unlockRunnerDaily()">解鎖入貨</button>
         </div>
         <div class="runner-pass-msg" id="runner-pass-msg"></div>
@@ -119,7 +119,7 @@
     <div class="toolbar">
       <button class="btn btn-primary" onclick="copyFreeList()">📋 複製空櫃</button>
       <button class="btn btn-gray" onclick="copyUsedList()">⚠️ 複製未取</button>
-      <button class="btn btn-report" onclick="openReportModal()">📊 狀態報表</button>
+      <button class="btn btn-report" onclick="openReportModal()">📊 時間戳報表</button>
     </div>
 
     <div id="cabinets-container"></div>
@@ -141,11 +141,11 @@
   <!-- 報表彈窗 -->
   <div class="modal-bg" id="report-modal" onclick="closeReportModal()">
     <div class="modal" onclick="event.stopPropagation()">
-      <h2>📊 自取櫃狀態報表</h2>
+      <h2>📊 自取櫃放／取時間戳報表</h2>
       <div class="report-preview" id="report-text"></div>
       <div class="modal-btns">
         <button class="btn btn-primary" onclick="copyReportText()">📋 複製報表文字</button>
-        <button class="btn btn-report" onclick="downloadReportCsv()">⬇️ 下載 CSV 報表</button>
+        <button class="btn btn-report" onclick="downloadReportCsv()">⬇️ 下載 CSV（含放／取時間）</button>
         <button class="btn btn-gray" onclick="closeReportModal()">關閉</button>
       </div>
     </div>
@@ -153,7 +153,7 @@
 
   <script>
     const ADMIN_BYPASS_CODE = "888888";
-    const RUNNER_DAILY_CODE = "入貨";
+    const RUNNER_DAILY_CODE = "123321";
     const RUNNER_STORAGE_KEY = "scc_runner_unlock_date";
 
     const firebaseConfig = {
@@ -170,6 +170,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const lockersRef = db.ref('lockers');
+    const logsRef = db.ref('logs');
 
     const GROUPS = [
       { name: "Cabinet 1 (1 - 40)", start: 1, end: 40 },
@@ -179,9 +180,17 @@
     ];
 
     let lockersData = {};
+    let logsData = {};
     let selectedBox = null;
     let currentScanTargetStatus = null;
     let actionCompleted = false;
+
+    function formatTs(ts) {
+      if (!ts) return '-';
+      const d = new Date(ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
 
     function getTodayKey() {
       const d = new Date();
@@ -239,7 +248,7 @@
         refreshRoleBadgeAndSection();
         updateScanView();
       } else {
-        msgEl.innerText = '密碼唔啱，請輸入「入貨」';
+        msgEl.innerText = '密碼唔啱，請重新輸入';
       }
     }
 
@@ -289,6 +298,33 @@
       }
     });
 
+    logsRef.limitToLast(500).on('value', (snapshot) => {
+      logsData = snapshot.val() || {};
+    });
+
+    function writeLockerChange(boxNum, nextStatus, actor) {
+      const now = Date.now();
+      const prev = lockersData[boxNum] || {};
+      const actionType = nextStatus === 'occupied' ? 'DROP_OFF' : 'PICK_UP';
+      const nextPayload = {
+        status: nextStatus,
+        updatedAt: now,
+        dropOffAt: nextStatus === 'occupied' ? now : (prev.dropOffAt || null),
+        pickUpAt: nextStatus === 'empty' ? now : null
+      };
+
+      return Promise.all([
+        lockersRef.child(boxNum).set(nextPayload),
+        logsRef.push({
+          box: Number(boxNum),
+          action: actionType,
+          status: nextStatus,
+          actor: actor,
+          ts: now
+        })
+      ]);
+    }
+
     function updateScanView() {
       if (actionCompleted) return;
       const info = lockersData[selectedBox];
@@ -302,7 +338,6 @@
       btn.disabled = false;
 
       if (runnerActive) {
-        // Runner 模式：只准空置 -> 設為已入貨；已佔用則鎖定唔俾 Runner 亂改
         if (!isOccupied) {
           badge.className = 'status-pill bg-free';
           badge.innerText = '目前狀態：空置（可入貨）';
@@ -319,7 +354,6 @@
           warnBox.style.display = 'block';
         }
       } else {
-        // 其他部門／取貨模式：只准在已入貨時確認取貨，不能入貨
         if (isOccupied) {
           badge.className = 'status-pill bg-used';
           badge.innerText = '目前狀態：已入貨待取';
@@ -340,11 +374,10 @@
     function executeScanAction() {
       if (!selectedBox || !currentScanTargetStatus || actionCompleted) return;
       const target = currentScanTargetStatus;
+      const actor = target === 'occupied' ? 'RUNNER' : 'BU_PICKUP';
       playBeep();
-      lockersRef.child(selectedBox).set({
-        status: target,
-        updatedAt: Date.now()
-      }).then(() => {
+
+      writeLockerChange(selectedBox, target, actor).then(() => {
         actionCompleted = true;
         const btn = document.getElementById('main-action-btn');
         const badge = document.getElementById('scan-status-badge');
@@ -388,7 +421,8 @@
         const info = lockersData[i];
 
         if (info && info.status === 'occupied') {
-          const elapsed = now - (info.updatedAt || now);
+          const dropTs = info.dropOffAt || info.updatedAt || now;
+          const elapsed = now - dropTs;
           const hours = Math.floor(elapsed / (1000 * 60 * 60));
           if (elapsed > TWO_DAYS_MS) {
             cell.className = 'box overdue';
@@ -414,10 +448,17 @@
       selectedBox = num;
       const info = lockersData[num];
       const isOccupied = info && info.status === 'occupied';
+      const dropTs = info && (info.dropOffAt || info.updatedAt);
+      const pickTs = info && info.pickUpAt;
+
       document.getElementById('modal-title').innerText = `櫃號 ${String(num).padStart(2, '0')}`;
-      document.getElementById('modal-desc').innerText = isOccupied
-        ? `目前狀態：已佔用（入貨時間：${new Date(info.updatedAt).toLocaleString()}）`
-        : '目前狀態：空置可用';
+      if (isOccupied) {
+        document.getElementById('modal-desc').innerText = `目前狀態：已佔用\n放貨時間：${formatTs(dropTs)}`;
+      } else {
+        document.getElementById('modal-desc').innerText = pickTs
+          ? `目前狀態：空置\n最近取貨：${formatTs(pickTs)}`
+          : '目前狀態：空置可用';
+      }
       document.getElementById('action-modal').style.display = 'flex';
     }
 
@@ -427,7 +468,7 @@
 
     function setBoxStatus(status) {
       if (!selectedBox) return;
-      lockersRef.child(selectedBox).set({ status: status, updatedAt: Date.now() });
+      writeLockerChange(selectedBox, status, 'ADMIN');
       closeModal();
     }
 
@@ -445,47 +486,76 @@
       const now = Date.now();
       for (let i = 1; i <= 96; i++) {
         if (lockersData[i] && lockersData[i].status === 'occupied') {
-          const hrs = Math.floor((now - (lockersData[i].updatedAt || now)) / 3600000);
-          used.push(`${String(i).padStart(2, '0')}號(${hrs}h)`);
+          const dropTs = lockersData[i].dropOffAt || lockersData[i].updatedAt || now;
+          const hrs = Math.floor((now - dropTs) / 3600000);
+          used.push(`${String(i).padStart(2, '0')}號(${hrs}h, 放:${formatTs(dropTs)})`);
         }
       }
-      const text = `【已佔用未取 (${used.length}格)】\n${used.length ? used.join(', ') : '無'}`;
+      const text = `【已佔用未取 (${used.length}格)】\n${used.length ? used.join('\n') : '無'}`;
       navigator.clipboard.writeText(text).then(() => alert('已複製未取清單！'));
     }
 
-    function buildReportSummary() {
-      const now = Date.now();
-      const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
-      let free = [], used = [], overdue = [];
+    function getSortedLogs() {
+      return Object.values(logsData || {})
+        .filter(item => item && item.ts)
+        .sort((a, b) => b.ts - a.ts);
+    }
 
+    function buildReportData() {
+      const now = Date.now();
+      const sortedLogs = getSortedLogs();
+      const latestDropByBox = {};
+      const latestPickByBox = {};
+
+      // 按時間由新到舊掃描，記錄每格最近一次「放」與「取」
+      sortedLogs.forEach(entry => {
+        const b = Number(entry.box);
+        if (entry.action === 'DROP_OFF' && !latestDropByBox[b]) {
+          latestDropByBox[b] = entry.ts;
+        }
+        if (entry.action === 'PICK_UP' && !latestPickByBox[b]) {
+          latestPickByBox[b] = entry.ts;
+        }
+      });
+
+      const lines = [];
       for (let i = 1; i <= 96; i++) {
         const boxCode = String(i).padStart(2, '0');
-        const info = lockersData[i];
-        if (info && info.status === 'occupied') {
-          const elapsed = now - (info.updatedAt || now);
-          const hrs = Math.floor(elapsed / 3600000);
-          const item = `${boxCode} (${hrs}h)`;
-          used.push(item);
-          if (elapsed > TWO_DAYS_MS) overdue.push(item);
-        } else {
-          free.push(boxCode);
+        const info = lockersData[i] || {};
+        const isOccupied = info.status === 'occupied';
+        const dropTs = isOccupied
+          ? (info.dropOffAt || info.updatedAt || latestDropByBox[i] || null)
+          : (latestDropByBox[i] || info.dropOffAt || null);
+        const pickTs = !isOccupied
+          ? (info.pickUpAt || latestPickByBox[i] || (info.updatedAt && info.status === 'empty' ? info.updatedAt : null))
+          : (latestPickByBox[i] || null);
+
+        if (isOccupied || dropTs || pickTs) {
+          lines.push(
+            `櫃${boxCode} [${isOccupied ? '已入貨' : '空置'}] | 放: ${formatTs(dropTs)} | 取: ${formatTs(pickTs)}`
+          );
         }
       }
 
-      const timestamp = new Date(now).toLocaleString();
-      const text =
-        `自取櫃狀態報表\n` +
-        `產生時間：${timestamp}\n` +
-        `總櫃數：96 | 空置：${free.length} | 已入貨：${used.length} | 超48h：${overdue.length}\n\n` +
-        `【超 48 小時未取 (${overdue.length})】\n${overdue.length ? overdue.join(', ') : '無'}\n\n` +
-        `【已入貨待取 (${used.length})】\n${used.length ? used.join(', ') : '無'}\n\n` +
-        `【空置櫃號 (${free.length})】\n${free.length ? free.join(', ') : '無'}`;
+      const recentLogLines = sortedLogs.slice(0, 30).map(entry => {
+        const boxCode = String(entry.box || '').padStart(2, '0');
+        const label = entry.action === 'DROP_OFF' ? '📥 放貨' : '✅ 取貨';
+        return `${formatTs(entry.ts)} | 櫃${boxCode} | ${label} (${entry.actor || '-'})`;
+      });
 
-      return { text, now, TWO_DAYS_MS };
+      const text =
+        `自取櫃放／取時間戳報表\n` +
+        `產生時間：${formatTs(now)}\n\n` +
+        `【各櫃最近放／取時間】\n` +
+        `${lines.length ? lines.join('\n') : '暫無紀錄'}\n\n` +
+        `【最新 30 筆放／取流水紀錄】\n` +
+        `${recentLogLines.length ? recentLogLines.join('\n') : '暫無流水紀錄'}`;
+
+      return { text, now, sortedLogs, latestDropByBox, latestPickByBox };
     }
 
     function openReportModal() {
-      const { text } = buildReportSummary();
+      const { text } = buildReportData();
       document.getElementById('report-text').innerText = text;
       document.getElementById('report-modal').style.display = 'flex';
     }
@@ -495,35 +565,63 @@
     }
 
     function copyReportText() {
-      const { text } = buildReportSummary();
-      navigator.clipboard.writeText(text).then(() => alert('已複製報表文字！'));
+      const { text } = buildReportData();
+      navigator.clipboard.writeText(text).then(() => alert('已複製時間戳報表！'));
     }
 
     function downloadReportCsv() {
-      const { now, TWO_DAYS_MS } = buildReportSummary();
-      const rows = [['Locker', 'Cabinet', 'Status', 'Hours_Occupied', 'Updated_At']];
+      const { now, sortedLogs, latestDropByBox, latestPickByBox } = buildReportData();
+      const rows = [
+        ['Record_Type', 'Locker', 'Cabinet', 'Current_Status', 'Action', 'Actor', 'DropOff_Time', 'PickUp_Time', 'Event_Time']
+      ];
 
       for (let i = 1; i <= 96; i++) {
         const boxCode = String(i).padStart(2, '0');
         const cab = `"${getCabinetName(i)}"`;
-        const info = lockersData[i];
-        if (info && info.status === 'occupied') {
-          const elapsed = now - (info.updatedAt || now);
-          const hrs = Math.floor(elapsed / 3600000);
-          const statusLabel = elapsed > TWO_DAYS_MS ? 'Overdue_48h+' : 'Occupied';
-          const updatedStr = info.updatedAt ? `"${new Date(info.updatedAt).toLocaleString()}"` : '';
-          rows.push([boxCode, cab, statusLabel, hrs, updatedStr]);
-        } else {
-          rows.push([boxCode, cab, 'Free', 0, '']);
-        }
+        const info = lockersData[i] || {};
+        const isOccupied = info.status === 'occupied';
+        const dropTs = isOccupied
+          ? (info.dropOffAt || info.updatedAt || latestDropByBox[i] || null)
+          : (latestDropByBox[i] || info.dropOffAt || null);
+        const pickTs = !isOccupied
+          ? (info.pickUpAt || latestPickByBox[i] || (info.updatedAt && info.status === 'empty' ? info.updatedAt : null))
+          : (latestPickByBox[i] || null);
+
+        rows.push([
+          'SUMMARY',
+          boxCode,
+          cab,
+          isOccupied ? 'Occupied' : 'Free',
+          '-',
+          '-',
+          `"${formatTs(dropTs)}"`,
+          `"${formatTs(pickTs)}"`,
+          `"${formatTs(info.updatedAt || null)}"`
+        ]);
       }
+
+      sortedLogs.forEach(entry => {
+        const boxCode = String(entry.box || '').padStart(2, '0');
+        const cab = `"${getCabinetName(Number(entry.box))}"`;
+        rows.push([
+          'LOG',
+          boxCode,
+          cab,
+          entry.status || '-',
+          entry.action || '-',
+          entry.actor || '-',
+          entry.action === 'DROP_OFF' ? `"${formatTs(entry.ts)}"` : '"-"',
+          entry.action === 'PICK_UP' ? `"${formatTs(entry.ts)}"` : '"-"',
+          `"${formatTs(entry.ts)}"`
+        ]);
+      });
 
       const csvContent = '\uFEFF' + rows.map(r => r.join(',')).join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `locker-report-${new Date(now).toISOString().slice(0, 10)}.csv`;
+      a.download = `locker-timestamps-${new Date(now).toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     }

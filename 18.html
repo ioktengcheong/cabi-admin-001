@@ -6,6 +6,7 @@
   <title>自取櫃即時狀態管理 (1-96)</title>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 12px; background: #f3f4f6; color: #111827; }
@@ -33,21 +34,37 @@
     .overdue { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
 
     /* 掃碼專屬超大字體畫面 */
-    #scan-action-view { display: none; min-height: 92vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px; }
-    .scan-card { background: #fff; padding: 28px 20px; border-radius: 24px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    #scan-action-view { display: none; min-height: 92vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 14px; }
+    .scan-card { background: #fff; padding: 24px 18px; border-radius: 24px; width: 100%; max-width: 430px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
     .scan-role-badge { display: inline-block; padding: 5px 14px; border-radius: 99px; font-size: 14px; font-weight: bold; margin-bottom: 10px; background: #e0e7ff; color: #1e40af; }
     .scan-role-badge.runner-active { background: #fef3c7; color: #92400e; }
-    .scan-label { font-size: 22px; color: #374151; font-weight: bold; }
-    .big-num { font-size: 84px; font-weight: 900; color: #1d4ed8; line-height: 1.1; margin: 8px 0; }
-    .status-pill { display: inline-block; padding: 8px 18px; border-radius: 99px; font-size: 20px; font-weight: bold; margin-bottom: 18px; }
-    .huge-btn { width: 100%; padding: 28px 16px; font-size: 28px; font-weight: 900; color: #fff; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    .scan-label { font-size: 20px; color: #374151; font-weight: bold; }
+    .big-num { font-size: 82px; font-weight: 900; color: #1d4ed8; line-height: 1.08; margin: 6px 0; }
+    .status-pill { display: inline-block; padding: 7px 16px; border-radius: 99px; font-size: 18px; font-weight: bold; margin-bottom: 16px; }
+    .huge-btn { width: 100%; padding: 26px 16px; font-size: 28px; font-weight: 900; color: #fff; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
     .huge-btn:active:not(:disabled) { transform: scale(0.97); }
     .huge-btn:disabled { cursor: not-allowed; opacity: 0.92; }
     .btn-in { background: #d97706; }
     .btn-out { background: #16a34a; }
     .btn-locked { background: #991b1b; }
     .btn-done { background: #374151; }
-    .hint-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 14px; font-size: 18px; font-weight: bold; margin-top: 14px; display: none; }
+    .hint-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px; border-radius: 14px; font-size: 16px; font-weight: bold; margin-top: 12px; display: none; }
+
+    /* Runner 批量連續掃碼與鏡頭面板 */
+    .bulk-panel { display: none; margin-top: 14px; padding: 12px; border-radius: 16px; background: #fffbeb; border: 2px solid #f59e0b; text-align: left; }
+    .bulk-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .bulk-toggle-btn { width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid #d97706; background: #fff; color: #b45309; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .bulk-toggle-btn.active { background: #d97706; color: #fff; }
+    .cam-toggle-btn { width: 100%; margin-top: 8px; padding: 12px 14px; border-radius: 14px; border: 2px solid #1d4ed8; background: #eff6ff; color: #1d4ed8; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .cam-toggle-btn.active { background: #1d4ed8; color: #fff; }
+    .cam-box-wrap { display: none; margin-top: 10px; background: #0f172a; border-radius: 14px; padding: 10px; color: #fff; }
+    #qr-reader { width: 100%; border-radius: 10px; overflow: hidden; }
+    .cam-status { font-size: 12px; color: #cbd5e1; margin-top: 8px; text-align: center; min-height: 18px; }
+    .bulk-quick-row { display: flex; gap: 8px; margin-top: 8px; }
+    .bulk-box-input { flex: 1; padding: 10px; border: 1px solid #d97706; border-radius: 10px; font-size: 16px; font-weight: bold; text-align: center; background: #fff; }
+    .bulk-mini-btn { padding: 10px 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; background: #1e293b; color: #fff; }
+    .bulk-mini-btn.free-btn { background: #15803d; }
+    .bulk-history { margin-top: 10px; font-size: 13px; color: #78350f; background: #fef3c7; padding: 8px 10px; border-radius: 10px; line-height: 1.45; }
 
     .runner-pass-box { margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e5e7eb; }
     .runner-pass-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
@@ -90,7 +107,40 @@
         ⚠️ 此櫃已有人使用<br/>請揀其他空櫃，或聯絡 Admin 處理
       </div>
 
-      <div id="scan-feedback" style="font-size: 20px; font-weight: bold; color: #16a34a; margin-top: 16px;"></div>
+      <div id="scan-feedback" style="font-size: 18px; font-weight: bold; color: #16a34a; margin-top: 14px;"></div>
+
+      <!-- Runner 批量連續掃碼入貨開關與面板 -->
+      <div id="runner-bulk-area" style="display: none;">
+        <button class="bulk-toggle-btn" id="bulk-mode-btn" onclick="toggleBulkScanMode()">
+          ⚡ 批量連續掃碼入貨：已關閉（點擊開啟）
+        </button>
+
+        <div class="bulk-panel" id="bulk-panel">
+          <div class="bulk-top-row">
+            <span style="font-size: 13px; font-weight: 800; color: #92400e;">⚡ 批量連續入貨進行中</span>
+            <span id="bulk-count-badge" style="font-size: 12px; font-weight: bold; background: #fde68a; color: #78350f; padding: 2px 8px; border-radius: 99px;">今批已放: 0 櫃</span>
+          </div>
+
+          <button class="cam-toggle-btn" id="cam-toggle-btn" onclick="toggleCameraScanner()">
+            📷 開啟手機鏡頭連續掃 QR Code
+          </button>
+
+          <div class="cam-box-wrap" id="cam-box-wrap">
+            <div id="qr-reader"></div>
+            <div class="cam-status" id="cam-status">對準自取櫃 QR Code 即可自動切櫃</div>
+          </div>
+
+          <div style="font-size: 12px; color: #78350f; margin-top: 10px;">
+            亦可手動輸入櫃號或跳轉下一個空櫃：
+          </div>
+          <div class="bulk-quick-row">
+            <input id="bulk-box-input" class="bulk-box-input" type="number" min="1" max="96" placeholder="櫃號 1-96" onkeydown="if(event.key==='Enter') jumpToBulkBox()" />
+            <button class="bulk-mini-btn" onclick="jumpToBulkBox()">切櫃</button>
+            <button class="bulk-mini-btn free-btn" onclick="jumpToNextFreeBox()">下一個空櫃</button>
+          </div>
+          <div class="bulk-history" id="bulk-history-box">今批已入貨櫃號：暫無</div>
+        </div>
+      </div>
 
       <div class="runner-pass-box" id="runner-unlock-section">
         <div style="font-size: 13px; color: #4b5563; font-weight: bold;">Runner 每日入貨解鎖（每日輸入一次）</div>
@@ -160,7 +210,9 @@
     const ADMIN_BYPASS_CODE = "888888";
     const RUNNER_DAILY_CODE = "123321";
     const RUNNER_STORAGE_KEY = "scc_runner_unlock_date";
-    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 72 小時
+    const BULK_MODE_KEY = "scc_runner_bulk_mode";
+    const BULK_BATCH_KEY = "scc_runner_bulk_batch_" + getTodayKey();
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
 
     const firebaseConfig = {
       apiKey: "AIzaSyDYRXCYJgkt1NwBkmJo-BNJE_RynOCuxDc",
@@ -190,6 +242,55 @@
     let selectedBox = null;
     let currentScanTargetStatus = null;
     let actionCompleted = false;
+    let isSubmittingAction = false;
+    let bulkSessionBoxes = loadBulkBatch();
+
+    let html5QrScanner = null;
+    let isCameraScanning = false;
+    let lastDecodedValue = '';
+    let lastDecodedAt = 0;
+
+    function getTodayKey() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function loadBulkBatch() {
+      try {
+        const raw = sessionStorage.getItem(BULK_BATCH_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveBulkBatch(list) {
+      try {
+        sessionStorage.setItem(BULK_BATCH_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function isBulkScanEnabled() {
+      try {
+        return sessionStorage.getItem(BULK_MODE_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setBulkScanEnabled(enabled) {
+      try {
+        sessionStorage.setItem(BULK_MODE_KEY, enabled ? '1' : '0');
+      } catch (e) {}
+      if (!enabled && isCameraScanning) {
+        stopCameraScanner();
+      }
+      renderBulkUI();
+    }
 
     function formatTs(ts) {
       if (!ts) return '-';
@@ -206,14 +307,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    function getTodayKey() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
     function isRunnerUnlockedToday() {
       try {
         return localStorage.getItem(RUNNER_STORAGE_KEY) === getTodayKey();
@@ -225,6 +318,193 @@
     const urlParams = new URLSearchParams(window.location.search);
     const scanBoxParam = urlParams.get('box');
     const isScanMode = scanBoxParam && parseInt(scanBoxParam, 10) >= 1 && parseInt(scanBoxParam, 10) <= 96;
+
+    function parseBoxFromQrText(rawText) {
+      if (!rawText) return null;
+      const trimmed = String(rawText).trim();
+
+      try {
+        if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+          const u = new URL(trimmed);
+          const b = parseInt(u.searchParams.get('box'), 10);
+          if (!isNaN(b) && b >= 1 && b <= 96) return b;
+        }
+      } catch (e) {}
+
+      const queryMatch = trimmed.match(/[?&]box=(\d{1,2})/i);
+      if (queryMatch) {
+        const b = parseInt(queryMatch[1], 10);
+        if (b >= 1 && b <= 96) return b;
+      }
+
+      const pureMatch = trimmed.match(/^(?:BOX[-_\s#]*)?(\d{1,2})$/i);
+      if (pureMatch) {
+        const b = parseInt(pureMatch[1], 10);
+        if (b >= 1 && b <= 96) return b;
+      }
+
+      return null;
+    }
+
+    function handleQrDecoded(decodedText) {
+      const now = Date.now();
+      if (decodedText === lastDecodedValue && (now - lastDecodedAt) < 1500) {
+        return;
+      }
+      lastDecodedValue = decodedText;
+      lastDecodedAt = now;
+
+      const boxNum = parseBoxFromQrText(decodedText);
+      const statusEl = document.getElementById('cam-status');
+      if (!boxNum) {
+        if (statusEl) statusEl.innerText = `未能識別櫃號（內容：${decodedText}）`;
+        return;
+      }
+
+      playBeep();
+      if (statusEl) statusEl.innerText = `已掃描櫃號 ${String(boxNum).padStart(2, '0')}，請按一鍵入貨`;
+      switchToBox(boxNum);
+    }
+
+    async function toggleCameraScanner() {
+      if (isCameraScanning) {
+        await stopCameraScanner();
+      } else {
+        await startCameraScanner();
+      }
+    }
+
+    async function startCameraScanner() {
+      const wrap = document.getElementById('cam-box-wrap');
+      const btn = document.getElementById('cam-toggle-btn');
+      const statusEl = document.getElementById('cam-status');
+
+      if (typeof Html5Qrcode === 'undefined') {
+        alert('掃碼元件載入失敗，請檢查網絡或改用輸入櫃號');
+        return;
+      }
+
+      wrap.style.display = 'block';
+      btn.classList.add('active');
+      btn.innerText = '⏹ 關閉手機鏡頭';
+      statusEl.innerText = '正在啟動鏡頭...';
+
+      try {
+        if (!html5QrScanner) {
+          html5QrScanner = new Html5Qrcode('qr-reader');
+        }
+        await html5QrScanner.start(
+          { facingMode: 'environment' },
+          { fps: 12, qrbox: { width: 220, height: 220 } },
+          handleQrDecoded,
+          () => {}
+        );
+        isCameraScanning = true;
+        statusEl.innerText = '鏡頭已就緒，對準 QR Code 即自動切櫃';
+      } catch (err) {
+        isCameraScanning = false;
+        btn.classList.remove('active');
+        btn.innerText = '📷 開啟手機鏡頭連續掃 QR Code';
+        statusEl.innerText = '無法開啟鏡頭，請確認瀏覽器相機權限或改用手動切櫃';
+      }
+    }
+
+    async function stopCameraScanner() {
+      const wrap = document.getElementById('cam-box-wrap');
+      const btn = document.getElementById('cam-toggle-btn');
+      const statusEl = document.getElementById('cam-status');
+
+      if (html5QrScanner && isCameraScanning) {
+        try {
+          await html5QrScanner.stop();
+        } catch (e) {}
+      }
+      isCameraScanning = false;
+      if (wrap) wrap.style.display = 'none';
+      if (btn) {
+        btn.classList.remove('active');
+        btn.innerText = '📷 開啟手機鏡頭連續掃 QR Code';
+      }
+      if (statusEl) statusEl.innerText = '鏡頭已關閉';
+    }
+
+    function renderBulkUI() {
+      const bulkArea = document.getElementById('runner-bulk-area');
+      const toggleBtn = document.getElementById('bulk-mode-btn');
+      const panel = document.getElementById('bulk-panel');
+      const countBadge = document.getElementById('bulk-count-badge');
+      const historyBox = document.getElementById('bulk-history-box');
+
+      if (!isRunnerUnlockedToday()) {
+        bulkArea.style.display = 'none';
+        return;
+      }
+
+      bulkArea.style.display = 'block';
+      const active = isBulkScanEnabled();
+
+      if (active) {
+        toggleBtn.className = 'bulk-toggle-btn active';
+        toggleBtn.innerText = '⚡ 批量連續掃碼入貨：已開啟（點擊關閉）';
+        panel.style.display = 'block';
+      } else {
+        toggleBtn.className = 'bulk-toggle-btn';
+        toggleBtn.innerText = '⚡ 批量連續掃碼入貨：已關閉（點擊開啟）';
+        panel.style.display = 'none';
+      }
+
+      countBadge.innerText = `今批已放: ${bulkSessionBoxes.length} 櫃`;
+      historyBox.innerText = bulkSessionBoxes.length
+        ? `今批已入貨櫃號：${bulkSessionBoxes.join(', ')}`
+        : '今批已入貨櫃號：暫無';
+    }
+
+    function toggleBulkScanMode() {
+      setBulkScanEnabled(!isBulkScanEnabled());
+      updateScanView();
+    }
+
+    function switchToBox(boxNum) {
+      const n = parseInt(boxNum, 10);
+      if (isNaN(n) || n < 1 || n > 96) return;
+      selectedBox = n;
+      actionCompleted = false;
+      isSubmittingAction = false;
+      document.getElementById('scan-box-num').innerText = String(selectedBox).padStart(2, '0');
+      document.getElementById('scan-feedback').innerText = '';
+
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('box', String(n));
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+
+      updateScanView();
+    }
+
+    function jumpToBulkBox() {
+      const input = document.getElementById('bulk-box-input');
+      const n = parseInt((input.value || '').trim(), 10);
+      if (isNaN(n) || n < 1 || n > 96) {
+        alert('請輸入 1 至 96 嘅櫃號');
+        return;
+      }
+      input.value = '';
+      switchToBox(n);
+    }
+
+    function jumpToNextFreeBox() {
+      const start = (selectedBox || 0) + 1;
+      for (let offset = 0; offset < 96; offset++) {
+        const candidate = ((start - 1 + offset) % 96) + 1;
+        const info = lockersData[candidate];
+        if (!info || info.status !== 'occupied') {
+          switchToBox(candidate);
+          return;
+        }
+      }
+      alert('目前 1-96 號櫃格全部已佔用');
+    }
 
     function refreshRoleBadgeAndSection() {
       const badge = document.getElementById('scan-role-label');
@@ -238,6 +518,7 @@
         badge.classList.remove('runner-active');
         section.style.display = 'block';
       }
+      renderBulkUI();
     }
 
     if (isScanMode) {
@@ -259,6 +540,7 @@
         } catch (e) {}
         msgEl.innerText = '';
         inputEl.value = '';
+        actionCompleted = false;
         refreshRoleBadgeAndSection();
         updateScanView();
       } else {
@@ -340,13 +622,15 @@
     }
 
     function updateScanView() {
-      if (actionCompleted) return;
+      renderBulkUI();
+      if (actionCompleted || isSubmittingAction) return;
       const info = lockersData[selectedBox];
       const isOccupied = info && info.status === 'occupied';
       const badge = document.getElementById('scan-status-badge');
       const btn = document.getElementById('main-action-btn');
       const warnBox = document.getElementById('runner-occupied-warning');
       const runnerActive = isRunnerUnlockedToday();
+      const bulkActive = runnerActive && isBulkScanEnabled();
 
       warnBox.style.display = 'none';
       btn.disabled = false;
@@ -357,7 +641,7 @@
           badge.innerText = '目前狀態：空置（可入貨）';
           currentScanTargetStatus = 'occupied';
           btn.className = 'huge-btn btn-in';
-          btn.innerText = '📥 確認已入貨';
+          btn.innerText = bulkActive ? '⚡ 一鍵入貨（續掃）' : '📥 一鍵確認入貨';
         } else {
           badge.className = 'status-pill bg-used';
           badge.innerText = '目前狀態：已入貨';
@@ -386,35 +670,63 @@
     }
 
     function executeScanAction() {
-      if (!selectedBox || !currentScanTargetStatus || actionCompleted) return;
+      if (!selectedBox || !currentScanTargetStatus || actionCompleted || isSubmittingAction) return;
       const target = currentScanTargetStatus;
       const actor = target === 'occupied' ? 'RUNNER' : 'BU_PICKUP';
+      const bulkActive = target === 'occupied' && isRunnerUnlockedToday() && isBulkScanEnabled();
+
+      isSubmittingAction = true;
       playBeep();
 
       writeLockerChange(selectedBox, target, actor).then(() => {
-        actionCompleted = true;
+        isSubmittingAction = false;
         const btn = document.getElementById('main-action-btn');
         const badge = document.getElementById('scan-status-badge');
         const fb = document.getElementById('scan-feedback');
-        btn.className = 'huge-btn btn-done';
-        btn.disabled = true;
 
         if (target === 'occupied') {
-          badge.className = 'status-pill bg-used';
-          badge.innerText = '目前狀態：已入貨';
-          btn.innerText = '✔ 已完成入貨登記';
-          fb.innerText = '登記成功！可以關閉畫面';
+          const code = String(selectedBox).padStart(2, '0');
+          if (!bulkSessionBoxes.includes(code)) {
+            bulkSessionBoxes.push(code);
+            saveBulkBatch(bulkSessionBoxes);
+          }
+          renderBulkUI();
+
+          if (bulkActive) {
+            actionCompleted = false;
+            badge.className = 'status-pill bg-used';
+            badge.innerText = `櫃 ${code} 已入貨`;
+            btn.className = 'huge-btn btn-locked';
+            btn.disabled = true;
+            btn.innerText = '✔ 已入貨，請掃下一個';
+            fb.innerText = `⚡ 櫃 ${code} 已入貨！可直接掃描下一個櫃格`;
+          } else {
+            actionCompleted = true;
+            badge.className = 'status-pill bg-used';
+            badge.innerText = '目前狀態：已入貨';
+            btn.className = 'huge-btn btn-done';
+            btn.disabled = true;
+            btn.innerText = '✔ 已完成入貨登記';
+            fb.innerText = '登記成功！可以關閉畫面';
+          }
         } else {
+          actionCompleted = true;
           badge.className = 'status-pill bg-free';
           badge.innerText = '目前狀態：已釋放空置';
+          btn.className = 'huge-btn btn-done';
+          btn.disabled = true;
           btn.innerText = '✔ 已完成取貨登記';
           fb.innerText = '多謝合作！櫃格已釋放';
         }
+      }).catch(() => {
+        isSubmittingAction = false;
+        alert('寫入失敗，請重試');
       });
     }
 
     function openAdminFromScan() {
       if (ADMIN_BYPASS_CODE === "888888") {
+        stopCameraScanner();
         window.location.href = window.location.pathname;
       }
     }

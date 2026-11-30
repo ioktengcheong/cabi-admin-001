@@ -30,7 +30,7 @@
     .free { background: #dcfce7; color: #14532d; border-color: #86efac; }
     .used { background: #fef08a; color: #713f12; border-color: #fde047; }
     .overdue { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
-    
+
     /* 用家掃碼專屬大畫面 */
     #user-pickup-view { display: none; min-height: 90vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; }
     .pickup-card { background: #fff; padding: 30px 20px; border-radius: 20px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
@@ -95,23 +95,24 @@
 
   <script>
     // ==========================================
-    // 1. 請在此貼上你嘅 Firebase Config
+    // scc-status-96 Firebase 設定（asia-southeast1）
     // ==========================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "amr-logistics-system.firebaseapp.com",
-      databaseURL: "https://amr-logistics-system-default-rtdb.firebaseio.com",
-      projectId: "amr-logistics-system",
-      storageBucket: "amr-logistics-system.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "AIzaSyDYRXCYJgkt1NwBkmJo-BNJE_RynOCuxDc",
+      authDomain: "scc-status-96.firebaseapp.com",
+      databaseURL: "https://scc-status-96-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "scc-status-96",
+      storageBucket: "scc-status-96.firebasestorage.app",
+      messagingSenderId: "413745818344",
+      appId: "1:413745818344:web:9b43b28114cc29fba9375d",
+      measurementId: "G-0B2HV49XW5"
     };
 
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
     const lockersRef = db.ref('lockers');
 
-    // 4 組櫃分區定義（對應你圖片）
+    // 4 組櫃分區定義
     const GROUPS = [
       { name: "Cabinet 1 (1 - 40)", start: 1, end: 40 },
       { name: "Cabinet 2 (41 - 51)", start: 41, end: 51 },
@@ -235,7 +236,7 @@
       });
     }
 
-    // 匯出純數字清單（無敏感資料，方便對數）
+    // 匯出純數字清單
     function copyFreeList() {
       let free = [];
       for (let i = 1; i <= 96; i++) {

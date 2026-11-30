@@ -60,11 +60,16 @@
 
     /* 報表彈窗與管理彈窗 */
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 20px; z-index: 50; }
-    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 380px; text-align: center; max-height: 88vh; overflow-y: auto; }
-    .modal h2 { margin: 0 0 8px 0; font-size: 22px; }
+    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 440px; text-align: center; max-height: 88vh; overflow-y: auto; }
+    .modal h2 { margin: 0 0 10px 0; font-size: 22px; }
     .modal p { color: #4b5563; margin: 0 0 18px 0; font-size: 15px; }
     .modal-btns { display: flex; flex-direction: column; gap: 10px; }
-    .report-preview { text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; white-space: pre-wrap; margin-bottom: 14px; color: #1e293b; max-height: 55vh; overflow-y: auto; }
+    .report-preview { text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.5; margin-bottom: 14px; color: #1e293b; max-height: 58vh; overflow-y: auto; }
+    .report-meta { font-size: 12px; color: #475569; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
+    .report-alert-banner { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; font-weight: bold; }
+    .report-line { padding: 4px 6px; border-radius: 6px; margin-bottom: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; word-break: break-all; }
+    .report-line.over-3d { background: #fee2e2; color: #991b1b; border-left: 4px solid #dc2626; font-weight: bold; }
+    .report-sub-title { font-weight: bold; color: #0f172a; margin: 10px 0 6px 0; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -155,6 +160,7 @@
     const ADMIN_BYPASS_CODE = "888888";
     const RUNNER_DAILY_CODE = "123321";
     const RUNNER_STORAGE_KEY = "scc_runner_unlock_date";
+    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000; // 72 小時
 
     const firebaseConfig = {
       apiKey: "AIzaSyDYRXCYJgkt1NwBkmJo-BNJE_RynOCuxDc",
@@ -190,6 +196,14 @@
       const d = new Date(ts);
       const pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function getTodayKey() {
@@ -507,7 +521,6 @@
       const latestDropByBox = {};
       const latestPickByBox = {};
 
-      // 按時間由新到舊掃描，記錄每格最近一次「放」與「取」
       sortedLogs.forEach(entry => {
         const b = Number(entry.box);
         if (entry.action === 'DROP_OFF' && !latestDropByBox[b]) {
@@ -518,7 +531,9 @@
         }
       });
 
-      const lines = [];
+      const boxSummaries = [];
+      const over3DaysBoxes = [];
+
       for (let i = 1; i <= 96; i++) {
         const boxCode = String(i).padStart(2, '0');
         const info = lockersData[i] || {};
@@ -530,33 +545,85 @@
           ? (info.pickUpAt || latestPickByBox[i] || (info.updatedAt && info.status === 'empty' ? info.updatedAt : null))
           : (latestPickByBox[i] || null);
 
+        const elapsedMs = (isOccupied && dropTs) ? Math.max(0, now - dropTs) : 0;
+        const hoursHeld = isOccupied && dropTs ? Math.floor(elapsedMs / 3600000) : null;
+        const daysHeld = isOccupied && dropTs ? (elapsedMs / (24 * 3600000)).toFixed(1) : null;
+        const isOver3Days = isOccupied && elapsedMs > THREE_DAYS_MS;
+
+        if (isOver3Days) {
+          over3DaysBoxes.push({
+            box: i,
+            boxCode,
+            hoursHeld,
+            daysHeld,
+            dropTs
+          });
+        }
+
         if (isOccupied || dropTs || pickTs) {
-          lines.push(
-            `櫃${boxCode} [${isOccupied ? '已入貨' : '空置'}] | 放: ${formatTs(dropTs)} | 取: ${formatTs(pickTs)}`
-          );
+          const ageLabel = isOccupied && hoursHeld !== null
+            ? ` | 已放 ${hoursHeld}h (${daysHeld}日)`
+            : '';
+          const tagLabel = isOver3Days
+            ? ' 🚨[超3天未取]'
+            : (isOccupied ? ' [已入貨]' : ' [空置]');
+
+          boxSummaries.push({
+            box: i,
+            isOver3Days,
+            plainText: `櫃${boxCode}${tagLabel}${ageLabel} | 放: ${formatTs(dropTs)} | 取: ${formatTs(pickTs)}`
+          });
         }
       }
 
-      const recentLogLines = sortedLogs.slice(0, 30).map(entry => {
+      const recentLogs = sortedLogs.slice(0, 30).map(entry => {
         const boxCode = String(entry.box || '').padStart(2, '0');
         const label = entry.action === 'DROP_OFF' ? '📥 放貨' : '✅ 取貨';
         return `${formatTs(entry.ts)} | 櫃${boxCode} | ${label} (${entry.actor || '-'})`;
       });
 
-      const text =
+      const over3AlertPlain = over3DaysBoxes.length
+        ? `🚨 超 3 天未取警示 (${over3DaysBoxes.length} 櫃)：\n` +
+          over3DaysBoxes.map(o => `  • 櫃${o.boxCode}：已放 ${o.hoursHeld} 小時 (${o.daysHeld} 日)，放貨時間 ${formatTs(o.dropTs)}`).join('\n')
+        : `✅ 目前無超過 3 天（72小時）未取貨櫃格`;
+
+      const plainText =
         `自取櫃放／取時間戳報表\n` +
         `產生時間：${formatTs(now)}\n\n` +
+        `${over3AlertPlain}\n\n` +
         `【各櫃最近放／取時間】\n` +
-        `${lines.length ? lines.join('\n') : '暫無紀錄'}\n\n` +
+        `${boxSummaries.length ? boxSummaries.map(x => x.plainText).join('\n') : '暫無紀錄'}\n\n` +
         `【最新 30 筆放／取流水紀錄】\n` +
-        `${recentLogLines.length ? recentLogLines.join('\n') : '暫無流水紀錄'}`;
+        `${recentLogs.length ? recentLogs.join('\n') : '暫無流水紀錄'}`;
 
-      return { text, now, sortedLogs, latestDropByBox, latestPickByBox };
+      const over3Html = over3DaysBoxes.length
+        ? `<div class="report-alert-banner">🚨 超 3 天未取警示（${over3DaysBoxes.length} 櫃）<br/>` +
+          over3DaysBoxes.map(o => `• 櫃 ${escapeHtml(o.boxCode)}：已放 ${o.hoursHeld}h（${o.daysHeld}日），放：${escapeHtml(formatTs(o.dropTs))}`).join('<br/>') +
+          `</div>`
+        : `<div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-weight:bold;">✅ 目前無超過 3 天（72h）未取貨櫃格</div>`;
+
+      const summariesHtml = boxSummaries.length
+        ? boxSummaries.map(x => `<div class="report-line${x.isOver3Days ? ' over-3d' : ''}">${escapeHtml(x.plainText)}</div>`).join('')
+        : `<div class="report-line">暫無紀錄</div>`;
+
+      const logsHtml = recentLogs.length
+        ? recentLogs.map(line => `<div class="report-line">${escapeHtml(line)}</div>`).join('')
+        : `<div class="report-line">暫無流水紀錄</div>`;
+
+      const html =
+        `<div class="report-meta">產生時間：${escapeHtml(formatTs(now))}</div>` +
+        over3Html +
+        `<div class="report-sub-title">各櫃最近放／取時間</div>` +
+        summariesHtml +
+        `<div class="report-sub-title">最新 30 筆放／取流水紀錄</div>` +
+        logsHtml;
+
+      return { text: plainText, html, now, sortedLogs, latestDropByBox, latestPickByBox };
     }
 
     function openReportModal() {
-      const { text } = buildReportData();
-      document.getElementById('report-text').innerText = text;
+      const { html } = buildReportData();
+      document.getElementById('report-text').innerHTML = html;
       document.getElementById('report-modal').style.display = 'flex';
     }
 
@@ -572,7 +639,7 @@
     function downloadReportCsv() {
       const { now, sortedLogs, latestDropByBox, latestPickByBox } = buildReportData();
       const rows = [
-        ['Record_Type', 'Locker', 'Cabinet', 'Current_Status', 'Action', 'Actor', 'DropOff_Time', 'PickUp_Time', 'Event_Time']
+        ['Record_Type', 'Locker', 'Cabinet', 'Current_Status', 'Over_3_Days', 'Hours_Held', 'Action', 'Actor', 'DropOff_Time', 'PickUp_Time', 'Event_Time']
       ];
 
       for (let i = 1; i <= 96; i++) {
@@ -587,11 +654,17 @@
           ? (info.pickUpAt || latestPickByBox[i] || (info.updatedAt && info.status === 'empty' ? info.updatedAt : null))
           : (latestPickByBox[i] || null);
 
+        const elapsedMs = (isOccupied && dropTs) ? Math.max(0, now - dropTs) : 0;
+        const hoursHeld = isOccupied && dropTs ? Math.floor(elapsedMs / 3600000) : '-';
+        const isOver3Days = isOccupied && elapsedMs > THREE_DAYS_MS;
+
         rows.push([
           'SUMMARY',
           boxCode,
           cab,
           isOccupied ? 'Occupied' : 'Free',
+          isOver3Days ? 'YES' : 'NO',
+          hoursHeld,
           '-',
           '-',
           `"${formatTs(dropTs)}"`,
@@ -608,6 +681,8 @@
           boxCode,
           cab,
           entry.status || '-',
+          '-',
+          '-',
           entry.action || '-',
           entry.actor || '-',
           entry.action === 'DROP_OFF' ? `"${formatTs(entry.ts)}"` : '"-"',

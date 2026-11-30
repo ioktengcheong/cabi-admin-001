@@ -18,10 +18,10 @@
     .bg-over { background: #fee2e2; color: #991b1b; }
     .role-tag { background: #334155; color: #e2e8f0; padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: bold; }
     .toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .btn { flex: 1; min-width: 110px; padding: 12px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .btn { flex: 1; min-width: 110px; padding: 13px; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
     .btn-primary { background: #2563eb; color: #fff; }
     .btn-gray { background: #e5e7eb; color: #1f2937; }
-    .btn-report { background: #0f766e; color: #fff; }
+    .btn-report { background: #0f766e; color: #fff; width: 100%; }
     .section { background: #fff; padding: 12px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
     .section-title { font-size: 15px; font-weight: bold; margin-bottom: 10px; color: #374151; border-left: 4px solid #2563eb; padding-left: 8px; }
     .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
@@ -30,35 +30,24 @@
     .box-sub { font-size: 11px; margin-top: 2px; font-weight: normal; }
     .free { background: #dcfce7; color: #14532d; border-color: #86efac; }
     .used { background: #fef08a; color: #713f12; border-color: #fde047; }
-    .overdue { background: #fee2e2; color: #7f1d1d; border-color: #fca5a5; }
+    .overdue { background: #fee2e2; color: #7f1d1d; border-color: #f87171; }
 
     /* 掃碼專屬超大字體畫面 */
-    #scan-action-view { display: none; min-height: 92vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 14px; }
-    .scan-card { background: #fff; padding: 24px 18px; border-radius: 24px; width: 100%; max-width: 430px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
+    #scan-action-view { display: none; min-height: 92vh; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 16px; }
+    .scan-card { background: #fff; padding: 28px 20px; border-radius: 24px; width: 100%; max-width: 420px; box-shadow: 0 10px 30px rgba(0,0,0,0.12); }
     .scan-role-badge { display: inline-block; padding: 5px 14px; border-radius: 99px; font-size: 14px; font-weight: bold; margin-bottom: 10px; background: #e0e7ff; color: #1e40af; }
     .scan-role-badge.runner-active { background: #fef3c7; color: #92400e; }
-    .scan-label { font-size: 20px; color: #374151; font-weight: bold; }
-    .big-num { font-size: 82px; font-weight: 900; color: #1d4ed8; line-height: 1.08; margin: 6px 0; }
-    .status-pill { display: inline-block; padding: 7px 16px; border-radius: 99px; font-size: 18px; font-weight: bold; margin-bottom: 16px; }
-    .huge-btn { width: 100%; padding: 26px 16px; font-size: 28px; font-weight: 900; color: #fff; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
+    .scan-label { font-size: 22px; color: #374151; font-weight: bold; }
+    .big-num { font-size: 84px; font-weight: 900; color: #1d4ed8; line-height: 1.1; margin: 8px 0; }
+    .status-pill { display: inline-block; padding: 8px 18px; border-radius: 99px; font-size: 20px; font-weight: bold; margin-bottom: 18px; }
+    .huge-btn { width: 100%; padding: 28px 16px; font-size: 28px; font-weight: 900; color: #fff; border: none; border-radius: 20px; cursor: pointer; box-shadow: 0 6px 15px rgba(0,0,0,0.15); }
     .huge-btn:active:not(:disabled) { transform: scale(0.97); }
     .huge-btn:disabled { cursor: not-allowed; opacity: 0.92; }
     .btn-in { background: #d97706; }
     .btn-out { background: #16a34a; }
     .btn-locked { background: #991b1b; }
     .btn-done { background: #374151; }
-    .hint-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 12px; border-radius: 14px; font-size: 16px; font-weight: bold; margin-top: 12px; display: none; }
-
-    /* Runner 批量連續入貨面板 */
-    .bulk-panel { display: none; margin-top: 14px; padding: 12px; border-radius: 16px; background: #fffbeb; border: 2px solid #f59e0b; text-align: left; }
-    .bulk-top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-    .bulk-toggle-btn { width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 14px; border: 2px solid #d97706; background: #fff; color: #b45309; font-size: 16px; font-weight: 800; cursor: pointer; }
-    .bulk-toggle-btn.active { background: #d97706; color: #fff; }
-    .bulk-quick-row { display: flex; gap: 8px; margin-top: 8px; }
-    .bulk-box-input { flex: 1; padding: 10px; border: 1px solid #d97706; border-radius: 10px; font-size: 16px; font-weight: bold; text-align: center; background: #fff; }
-    .bulk-mini-btn { padding: 10px 12px; border: none; border-radius: 10px; font-size: 14px; font-weight: bold; cursor: pointer; background: #1e293b; color: #fff; }
-    .bulk-mini-btn.free-btn { background: #15803d; }
-    .bulk-history { margin-top: 10px; font-size: 13px; color: #78350f; background: #fef3c7; padding: 8px 10px; border-radius: 10px; line-height: 1.45; }
+    .hint-box { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 14px; border-radius: 14px; font-size: 18px; font-weight: bold; margin-top: 14px; display: none; }
 
     .runner-pass-box { margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e5e7eb; }
     .runner-pass-row { display: flex; gap: 8px; justify-content: center; margin-top: 8px; }
@@ -73,7 +62,7 @@
     .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; padding: 20px; z-index: 50; }
     .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 440px; text-align: center; max-height: 88vh; overflow-y: auto; }
     .modal h2 { margin: 0 0 10px 0; font-size: 22px; }
-    .modal p { color: #4b5563; margin: 0 0 18px 0; font-size: 15px; }
+    .modal p { color: #4b5563; margin: 0 0 18px 0; font-size: 15px; white-space: pre-line; }
     .modal-btns { display: flex; flex-direction: column; gap: 10px; }
     .report-preview { text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.5; margin-bottom: 14px; color: #1e293b; max-height: 58vh; overflow-y: auto; }
     .report-meta { font-size: 12px; color: #475569; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e2e8f0; }
@@ -101,35 +90,12 @@
         ⚠️ 此櫃已有人使用<br/>請揀其他空櫃，或聯絡 Admin 處理
       </div>
 
-      <div id="scan-feedback" style="font-size: 18px; font-weight: bold; color: #16a34a; margin-top: 14px;"></div>
-
-      <!-- Runner 批量連續掃碼入貨開關與面板 -->
-      <div id="runner-bulk-area" style="display: none;">
-        <button class="bulk-toggle-btn" id="bulk-mode-btn" onclick="toggleBulkScanMode()">
-          ⚡ 批量連續掃碼入貨：已關閉（點擊開啟）
-        </button>
-
-        <div class="bulk-panel" id="bulk-panel">
-          <div class="bulk-top-row">
-            <span style="font-size: 13px; font-weight: 800; color: #92400e;">⚡ 批量連續入貨進行中</span>
-            <span id="bulk-count-badge" style="font-size: 12px; font-weight: bold; background: #fde68a; color: #78350f; padding: 2px 8px; border-radius: 99px;">今批已放: 0 櫃</span>
-          </div>
-          <div style="font-size: 12px; color: #78350f;">
-            掃描下一個 QR Code 即可直接切櫃；或輸入／跳轉櫃號連續入貨：
-          </div>
-          <div class="bulk-quick-row">
-            <input id="bulk-box-input" class="bulk-box-input" type="number" min="1" max="96" placeholder="櫃號 1-96" onkeydown="if(event.key==='Enter') jumpToBulkBox()" />
-            <button class="bulk-mini-btn" onclick="jumpToBulkBox()">切櫃</button>
-            <button class="bulk-mini-btn free-btn" onclick="jumpToNextFreeBox()">下一個空櫃</button>
-          </div>
-          <div class="bulk-history" id="bulk-history-box">今批已入貨櫃號：暫無</div>
-        </div>
-      </div>
+      <div id="scan-feedback" style="font-size: 20px; font-weight: bold; color: #16a34a; margin-top: 16px;"></div>
 
       <div class="runner-pass-box" id="runner-unlock-section">
         <div style="font-size: 13px; color: #4b5563; font-weight: bold;">Runner 每日入貨解鎖（每日輸入一次）</div>
         <div class="runner-pass-row">
-          <input id="runner-pass-input" class="runner-pass-input" type="password" inputmode="numeric" placeholder="輸入密碼" autocomplete="off" />
+          <input id="runner-pass-input" class="runner-pass-input" type="password" inputmode="numeric" placeholder="輸入密碼" autocomplete="off" onkeydown="if(event.key==='Enter') unlockRunnerDaily()" />
           <button class="runner-pass-btn" onclick="unlockRunnerDaily()">解鎖入貨</button>
         </div>
         <div class="runner-pass-msg" id="runner-pass-msg"></div>
@@ -149,15 +115,13 @@
         <div class="stats">
           <span class="badge bg-free" id="stat-free">空置: 96</span>
           <span class="badge bg-used" id="stat-used">已入貨: 0</span>
-          <span class="badge bg-over" id="stat-over">超48h: 0</span>
+          <span class="badge bg-over" id="stat-over">超72h: 0</span>
         </div>
       </div>
       <span class="role-tag">ADMIN 總管</span>
     </div>
 
     <div class="toolbar">
-      <button class="btn btn-primary" onclick="copyFreeList()">📋 複製空櫃</button>
-      <button class="btn btn-gray" onclick="copyUsedList()">⚠️ 複製未取</button>
       <button class="btn btn-report" onclick="openReportModal()">📊 時間戳報表</button>
     </div>
 
@@ -184,7 +148,7 @@
       <div class="report-preview" id="report-text"></div>
       <div class="modal-btns">
         <button class="btn btn-primary" onclick="copyReportText()">📋 複製報表文字</button>
-        <button class="btn btn-report" onclick="downloadReportCsv()">⬇️ 下載 CSV（含放／取時間）</button>
+        <button class="btn" style="background:#0f766e; color:#fff;" onclick="downloadReportCsv()">⬇️ 下載 CSV（含放／取時間）</button>
         <button class="btn btn-gray" onclick="closeReportModal()">關閉</button>
       </div>
     </div>
@@ -194,9 +158,7 @@
     const ADMIN_BYPASS_CODE = "888888";
     const RUNNER_DAILY_CODE = "123321";
     const RUNNER_STORAGE_KEY = "scc_runner_unlock_date";
-    const BULK_MODE_KEY = "scc_runner_bulk_mode";
-    const BULK_BATCH_KEY = "scc_runner_bulk_batch_" + getTodayKey();
-    const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+    const SEVENTY_TWO_HOURS_MS = 72 * 60 * 60 * 1000; // 72 小時（3 天）
 
     const firebaseConfig = {
       apiKey: "AIzaSyDYRXCYJgkt1NwBkmJo-BNJE_RynOCuxDc",
@@ -226,51 +188,11 @@
     let selectedBox = null;
     let currentScanTargetStatus = null;
     let actionCompleted = false;
-    let isSubmittingAction = false;
-    let bulkSessionBoxes = loadBulkBatch();
-
-    function getTodayKey() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function loadBulkBatch() {
-      try {
-        const raw = sessionStorage.getItem(BULK_BATCH_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveBulkBatch(list) {
-      try {
-        sessionStorage.setItem(BULK_BATCH_KEY, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function isBulkScanEnabled() {
-      try {
-        return sessionStorage.getItem(BULK_MODE_KEY) === '1';
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function setBulkScanEnabled(enabled) {
-      try {
-        sessionStorage.setItem(BULK_MODE_KEY, enabled ? '1' : '0');
-      } catch (e) {}
-      renderBulkUI();
-    }
 
     function formatTs(ts) {
       if (!ts) return '-';
       const d = new Date(ts);
+      if (isNaN(d.getTime())) return '-';
       const pad = n => String(n).padStart(2, '0');
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
     }
@@ -283,6 +205,14 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getTodayKey() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
     function isRunnerUnlockedToday() {
       try {
         return localStorage.getItem(RUNNER_STORAGE_KEY) === getTodayKey();
@@ -293,85 +223,8 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const scanBoxParam = urlParams.get('box');
-    const isScanMode = scanBoxParam && parseInt(scanBoxParam, 10) >= 1 && parseInt(scanBoxParam, 10) <= 96;
-
-    function renderBulkUI() {
-      const bulkArea = document.getElementById('runner-bulk-area');
-      const toggleBtn = document.getElementById('bulk-mode-btn');
-      const panel = document.getElementById('bulk-panel');
-      const countBadge = document.getElementById('bulk-count-badge');
-      const historyBox = document.getElementById('bulk-history-box');
-
-      if (!isRunnerUnlockedToday()) {
-        bulkArea.style.display = 'none';
-        return;
-      }
-
-      bulkArea.style.display = 'block';
-      const active = isBulkScanEnabled();
-
-      if (active) {
-        toggleBtn.className = 'bulk-toggle-btn active';
-        toggleBtn.innerText = '⚡ 批量連續掃碼入貨：已開啟（點擊關閉）';
-        panel.style.display = 'block';
-      } else {
-        toggleBtn.className = 'bulk-toggle-btn';
-        toggleBtn.innerText = '⚡ 批量連續掃碼入貨：已關閉（點擊開啟）';
-        panel.style.display = 'none';
-      }
-
-      countBadge.innerText = `今批已放: ${bulkSessionBoxes.length} 櫃`;
-      historyBox.innerText = bulkSessionBoxes.length
-        ? `今批已入貨櫃號：${bulkSessionBoxes.join(', ')}`
-        : '今批已入貨櫃號：暫無';
-    }
-
-    function toggleBulkScanMode() {
-      setBulkScanEnabled(!isBulkScanEnabled());
-      updateScanView();
-    }
-
-    function switchToBox(boxNum) {
-      const n = parseInt(boxNum, 10);
-      if (isNaN(n) || n < 1 || n > 96) return;
-      selectedBox = n;
-      actionCompleted = false;
-      isSubmittingAction = false;
-      document.getElementById('scan-box-num').innerText = String(selectedBox).padStart(2, '0');
-      document.getElementById('scan-feedback').innerText = '';
-
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('box', String(n));
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-
-      updateScanView();
-    }
-
-    function jumpToBulkBox() {
-      const input = document.getElementById('bulk-box-input');
-      const n = parseInt((input.value || '').trim(), 10);
-      if (isNaN(n) || n < 1 || n > 96) {
-        alert('請輸入 1 至 96 嘅櫃號');
-        return;
-      }
-      input.value = '';
-      switchToBox(n);
-    }
-
-    function jumpToNextFreeBox() {
-      const start = (selectedBox || 0) + 1;
-      for (let offset = 0; offset < 96; offset++) {
-        const candidate = ((start - 1 + offset) % 96) + 1;
-        const info = lockersData[candidate];
-        if (!info || info.status !== 'occupied') {
-          switchToBox(candidate);
-          return;
-        }
-      }
-      alert('目前 1-96 號櫃格全部已佔用');
-    }
+    const parsedScanBox = scanBoxParam ? parseInt(scanBoxParam, 10) : NaN;
+    const isScanMode = !isNaN(parsedScanBox) && parsedScanBox >= 1 && parsedScanBox <= 96;
 
     function refreshRoleBadgeAndSection() {
       const badge = document.getElementById('scan-role-label');
@@ -385,11 +238,10 @@
         badge.classList.remove('runner-active');
         section.style.display = 'block';
       }
-      renderBulkUI();
     }
 
     if (isScanMode) {
-      selectedBox = parseInt(scanBoxParam, 10);
+      selectedBox = parsedScanBox;
       document.getElementById('admin-board-view').style.display = 'none';
       document.getElementById('scan-action-view').style.display = 'flex';
       document.getElementById('scan-box-num').innerText = String(selectedBox).padStart(2, '0');
@@ -407,7 +259,6 @@
         } catch (e) {}
         msgEl.innerText = '';
         inputEl.value = '';
-        actionCompleted = false;
         refreshRoleBadgeAndSection();
         updateScanView();
       } else {
@@ -417,7 +268,9 @@
 
     function playBeep() {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'sine';
@@ -489,15 +342,13 @@
     }
 
     function updateScanView() {
-      renderBulkUI();
-      if (actionCompleted || isSubmittingAction) return;
+      if (actionCompleted) return;
       const info = lockersData[selectedBox];
       const isOccupied = info && info.status === 'occupied';
       const badge = document.getElementById('scan-status-badge');
       const btn = document.getElementById('main-action-btn');
       const warnBox = document.getElementById('runner-occupied-warning');
       const runnerActive = isRunnerUnlockedToday();
-      const bulkActive = runnerActive && isBulkScanEnabled();
 
       warnBox.style.display = 'none';
       btn.disabled = false;
@@ -508,7 +359,7 @@
           badge.innerText = '目前狀態：空置（可入貨）';
           currentScanTargetStatus = 'occupied';
           btn.className = 'huge-btn btn-in';
-          btn.innerText = bulkActive ? '⚡ 一鍵入貨（續掃）' : '📥 一鍵確認入貨';
+          btn.innerText = '📥 確認已入貨';
         } else {
           badge.className = 'status-pill bg-used';
           badge.innerText = '目前狀態：已入貨';
@@ -537,58 +388,30 @@
     }
 
     function executeScanAction() {
-      if (!selectedBox || !currentScanTargetStatus || actionCompleted || isSubmittingAction) return;
+      if (!selectedBox || !currentScanTargetStatus || actionCompleted) return;
       const target = currentScanTargetStatus;
       const actor = target === 'occupied' ? 'RUNNER' : 'BU_PICKUP';
-      const bulkActive = target === 'occupied' && isRunnerUnlockedToday() && isBulkScanEnabled();
-
-      isSubmittingAction = true;
       playBeep();
 
       writeLockerChange(selectedBox, target, actor).then(() => {
-        isSubmittingAction = false;
+        actionCompleted = true;
         const btn = document.getElementById('main-action-btn');
         const badge = document.getElementById('scan-status-badge');
         const fb = document.getElementById('scan-feedback');
+        btn.className = 'huge-btn btn-done';
+        btn.disabled = true;
 
         if (target === 'occupied') {
-          const code = String(selectedBox).padStart(2, '0');
-          if (!bulkSessionBoxes.includes(code)) {
-            bulkSessionBoxes.push(code);
-            saveBulkBatch(bulkSessionBoxes);
-          }
-          renderBulkUI();
-
-          if (bulkActive) {
-            // 批量連續掃碼模式：保持可繼續掃下一個 QR Code 或跳轉櫃號
-            actionCompleted = false;
-            badge.className = 'status-pill bg-used';
-            badge.innerText = `櫃 ${code} 已入貨`;
-            btn.className = 'huge-btn btn-locked';
-            btn.disabled = true;
-            btn.innerText = '✔ 已入貨，請掃下一個';
-            fb.innerText = `⚡ 櫃 ${code} 已入貨！可直接掃描下一個櫃格`;
-          } else {
-            actionCompleted = true;
-            badge.className = 'status-pill bg-used';
-            badge.innerText = '目前狀態：已入貨';
-            btn.className = 'huge-btn btn-done';
-            btn.disabled = true;
-            btn.innerText = '✔ 已完成入貨登記';
-            fb.innerText = '登記成功！可以關閉畫面';
-          }
+          badge.className = 'status-pill bg-used';
+          badge.innerText = '目前狀態：已入貨';
+          btn.innerText = '✔ 已完成入貨登記';
+          fb.innerText = '登記成功！可以關閉畫面';
         } else {
-          actionCompleted = true;
           badge.className = 'status-pill bg-free';
           badge.innerText = '目前狀態：已釋放空置';
-          btn.className = 'huge-btn btn-done';
-          btn.disabled = true;
           btn.innerText = '✔ 已完成取貨登記';
           fb.innerText = '多謝合作！櫃格已釋放';
         }
-      }).catch(() => {
-        isSubmittingAction = false;
-        alert('寫入失敗，請重試');
       });
     }
 
@@ -606,7 +429,6 @@
     function renderBoard() {
       let freeCount = 0, usedCount = 0, overCount = 0;
       const now = Date.now();
-      const TWO_DAYS_MS = 48 * 60 * 60 * 1000;
 
       for (let i = 1; i <= 96; i++) {
         const cell = document.getElementById(`box-${i}`);
@@ -615,9 +437,9 @@
 
         if (info && info.status === 'occupied') {
           const dropTs = info.dropOffAt || info.updatedAt || now;
-          const elapsed = now - dropTs;
-          const hours = Math.floor(elapsed / (1000 * 60 * 60));
-          if (elapsed > TWO_DAYS_MS) {
+          const elapsed = Math.max(0, now - dropTs);
+          const hours = Math.floor(elapsed / 3600000);
+          if (elapsed > SEVENTY_TWO_HOURS_MS) {
             cell.className = 'box overdue';
             overCount++;
           } else {
@@ -634,7 +456,7 @@
 
       document.getElementById('stat-free').innerText = `空置: ${freeCount}`;
       document.getElementById('stat-used').innerText = `已入貨: ${usedCount}`;
-      document.getElementById('stat-over').innerText = `超48h: ${overCount}`;
+      document.getElementById('stat-over').innerText = `超72h: ${overCount}`;
     }
 
     function openModal(num) {
@@ -646,7 +468,9 @@
 
       document.getElementById('modal-title').innerText = `櫃號 ${String(num).padStart(2, '0')}`;
       if (isOccupied) {
-        document.getElementById('modal-desc').innerText = `目前狀態：已佔用\n放貨時間：${formatTs(dropTs)}`;
+        const hrs = dropTs ? Math.floor(Math.max(0, Date.now() - dropTs) / 3600000) : 0;
+        const overTag = (dropTs && (Date.now() - dropTs) > SEVENTY_TWO_HOURS_MS) ? '（🚨 已超 72 小時）' : '';
+        document.getElementById('modal-desc').innerText = `目前狀態：已佔用 ${hrs}h${overTag}\n放貨時間：${formatTs(dropTs)}`;
       } else {
         document.getElementById('modal-desc').innerText = pickTs
           ? `目前狀態：空置\n最近取貨：${formatTs(pickTs)}`
@@ -665,29 +489,6 @@
       closeModal();
     }
 
-    function copyFreeList() {
-      let free = [];
-      for (let i = 1; i <= 96; i++) {
-        if (!lockersData[i] || lockersData[i].status !== 'occupied') free.push(String(i).padStart(2, '0'));
-      }
-      const text = `【空置自取櫃 (${free.length}格)】\n${free.join(', ')}`;
-      navigator.clipboard.writeText(text).then(() => alert('已複製空櫃清單！'));
-    }
-
-    function copyUsedList() {
-      let used = [];
-      const now = Date.now();
-      for (let i = 1; i <= 96; i++) {
-        if (lockersData[i] && lockersData[i].status === 'occupied') {
-          const dropTs = lockersData[i].dropOffAt || lockersData[i].updatedAt || now;
-          const hrs = Math.floor((now - dropTs) / 3600000);
-          used.push(`${String(i).padStart(2, '0')}號(${hrs}h, 放:${formatTs(dropTs)})`);
-        }
-      }
-      const text = `【已佔用未取 (${used.length}格)】\n${used.length ? used.join('\n') : '無'}`;
-      navigator.clipboard.writeText(text).then(() => alert('已複製未取清單！'));
-    }
-
     function getSortedLogs() {
       return Object.values(logsData || {})
         .filter(item => item && item.ts)
@@ -702,6 +503,7 @@
 
       sortedLogs.forEach(entry => {
         const b = Number(entry.box);
+        if (!b) return;
         if (entry.action === 'DROP_OFF' && !latestDropByBox[b]) {
           latestDropByBox[b] = entry.ts;
         }
@@ -727,9 +529,9 @@
         const elapsedMs = (isOccupied && dropTs) ? Math.max(0, now - dropTs) : 0;
         const hoursHeld = isOccupied && dropTs ? Math.floor(elapsedMs / 3600000) : null;
         const daysHeld = isOccupied && dropTs ? (elapsedMs / (24 * 3600000)).toFixed(1) : null;
-        const isOver3Days = isOccupied && elapsedMs > THREE_DAYS_MS;
+        const isOver72h = isOccupied && elapsedMs > SEVENTY_TWO_HOURS_MS;
 
-        if (isOver3Days) {
+        if (isOver72h) {
           over3DaysBoxes.push({
             box: i,
             boxCode,
@@ -743,13 +545,13 @@
           const ageLabel = isOccupied && hoursHeld !== null
             ? ` | 已放 ${hoursHeld}h (${daysHeld}日)`
             : '';
-          const tagLabel = isOver3Days
-            ? ' 🚨[超3天未取]'
+          const tagLabel = isOver72h
+            ? ' 🚨[超72h未取]'
             : (isOccupied ? ' [已入貨]' : ' [空置]');
 
           boxSummaries.push({
             box: i,
-            isOver3Days,
+            isOver72h,
             plainText: `櫃${boxCode}${tagLabel}${ageLabel} | 放: ${formatTs(dropTs)} | 取: ${formatTs(pickTs)}`
           });
         }
@@ -762,9 +564,9 @@
       });
 
       const over3AlertPlain = over3DaysBoxes.length
-        ? `🚨 超 3 天未取警示 (${over3DaysBoxes.length} 櫃)：\n` +
+        ? `🚨 超 72 小時（3 天）未取警示 (${over3DaysBoxes.length} 櫃)：\n` +
           over3DaysBoxes.map(o => `  • 櫃${o.boxCode}：已放 ${o.hoursHeld} 小時 (${o.daysHeld} 日)，放貨時間 ${formatTs(o.dropTs)}`).join('\n')
-        : `✅ 目前無超過 3 天（72小時）未取貨櫃格`;
+        : `✅ 目前無超過 72 小時未取貨櫃格`;
 
       const plainText =
         `自取櫃放／取時間戳報表\n` +
@@ -776,13 +578,13 @@
         `${recentLogs.length ? recentLogs.join('\n') : '暫無流水紀錄'}`;
 
       const over3Html = over3DaysBoxes.length
-        ? `<div class="report-alert-banner">🚨 超 3 天未取警示（${over3DaysBoxes.length} 櫃）<br/>` +
+        ? `<div class="report-alert-banner">🚨 超 72 小時未取警示（${over3DaysBoxes.length} 櫃）<br/>` +
           over3DaysBoxes.map(o => `• 櫃 ${escapeHtml(o.boxCode)}：已放 ${o.hoursHeld}h（${o.daysHeld}日），放：${escapeHtml(formatTs(o.dropTs))}`).join('<br/>') +
           `</div>`
-        : `<div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-weight:bold;">✅ 目前無超過 3 天（72h）未取貨櫃格</div>`;
+        : `<div style="background:#f0fdf4;border:1px solid #86efac;color:#166534;border-radius:8px;padding:7px 10px;margin-bottom:10px;font-weight:bold;">✅ 目前無超過 72 小時未取貨櫃格</div>`;
 
       const summariesHtml = boxSummaries.length
-        ? boxSummaries.map(x => `<div class="report-line${x.isOver3Days ? ' over-3d' : ''}">${escapeHtml(x.plainText)}</div>`).join('')
+        ? boxSummaries.map(x => `<div class="report-line${x.isOver72h ? ' over-3d' : ''}">${escapeHtml(x.plainText)}</div>`).join('')
         : `<div class="report-line">暫無紀錄</div>`;
 
       const logsHtml = recentLogs.length
@@ -812,13 +614,27 @@
 
     function copyReportText() {
       const { text } = buildReportData();
-      navigator.clipboard.writeText(text).then(() => alert('已複製時間戳報表！'));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => alert('已複製時間戳報表！')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('已複製時間戳報表！');
     }
 
     function downloadReportCsv() {
       const { now, sortedLogs, latestDropByBox, latestPickByBox } = buildReportData();
       const rows = [
-        ['Record_Type', 'Locker', 'Cabinet', 'Current_Status', 'Over_3_Days', 'Hours_Held', 'Action', 'Actor', 'DropOff_Time', 'PickUp_Time', 'Event_Time']
+        ['Record_Type', 'Locker', 'Cabinet', 'Current_Status', 'Over_72h', 'Hours_Held', 'Action', 'Actor', 'DropOff_Time', 'PickUp_Time', 'Event_Time']
       ];
 
       for (let i = 1; i <= 96; i++) {
@@ -835,14 +651,14 @@
 
         const elapsedMs = (isOccupied && dropTs) ? Math.max(0, now - dropTs) : 0;
         const hoursHeld = isOccupied && dropTs ? Math.floor(elapsedMs / 3600000) : '-';
-        const isOver3Days = isOccupied && elapsedMs > THREE_DAYS_MS;
+        const isOver72h = isOccupied && elapsedMs > SEVENTY_TWO_HOURS_MS;
 
         rows.push([
           'SUMMARY',
           boxCode,
           cab,
           isOccupied ? 'Occupied' : 'Free',
-          isOver3Days ? 'YES' : 'NO',
+          isOver72h ? 'YES' : 'NO',
           hoursHeld,
           '-',
           '-',
@@ -876,11 +692,20 @@
       const a = document.createElement('a');
       a.href = url;
       a.download = `locker-timestamps-${new Date(now).toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    initBoard();
+    if (!isScanMode) {
+      initBoard();
+      setInterval(() => {
+        if (document.getElementById('admin-board-view').style.display !== 'none') {
+          renderBoard();
+        }
+      }, 60000);
+    }
   </script>
 </body>
 </html>
